@@ -3,12 +3,15 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- 用來確認遊戲 App 是否已安裝，才能只對它套用攔截 -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <!-- 讓本 App 能看見遊戲，才能只對它套用攔截 -->
+    <queries>
+        <package android:name="com.elementagames.silverpalace.google" />
+    </queries>
 
     <application
         android:allowBackup="false"
-        android:label="破幕紀錄匯出"
+        android:label="破幕匯出"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <service

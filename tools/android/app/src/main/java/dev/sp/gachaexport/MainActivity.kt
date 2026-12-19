@@ -29,7 +29,7 @@ class MainActivity : Activity() {
     private lateinit var vpnStatus: TextView
     private lateinit var input: EditText
     private lateinit var status: TextView
-    private lateinit var saveBtn: Button
+    private lateinit var resultRow: LinearLayout
 
     private val handler = Handler(Looper.getMainLooper())
     private val usedTickets = HashSet<String>()
@@ -57,7 +57,7 @@ class MainActivity : Activity() {
             textSize = 24f
         })
         col.addView(TextView(this).apply {
-            text = "1. 按「開始攔截」。只會攔截《白銀之城》這個 App 的抽卡網域，其他 App 不受影響；第一次需同意系統的 VPN 提示。手機一次只能開一個 VPN，若 Rethink 正在執行請先停止。\n" +
+            text = "1. 按「開始攔截」，只會攔截《白銀之城》的抽卡網域；第一次需同意系統的 VPN 提示。手機一次只能開一個 VPN，請先關閉其他 VPN。\n" +
                 "2. 完全關閉遊戲後重開，打開破幕紀錄，出現「網頁無法使用」後，長按文字、全選並複製。整段複製即可，不必整理。\n" +
                 "3. 回到本 App，會自動讀取並抓取；也可貼在下方後按「開始抓取」。\n" +
                 "4. 抓取成功後會自動停止攔截，再按「儲存 JSON」選擇位置。每個破幕類型需各複製一次，要重新按「開始攔截」。"
@@ -130,12 +130,25 @@ class MainActivity : Activity() {
         }
         col.addView(status)
 
-        saveBtn = Button(this).apply {
-            text = "儲存 JSON"
+        resultRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             visibility = View.GONE
-            setOnClickListener { openSavePicker() }
         }
-        col.addView(saveBtn)
+        resultRow.addView(
+            Button(this).apply {
+                text = "儲存 JSON 格式"
+                setOnClickListener { openSavePicker() }
+            },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        resultRow.addView(
+            Button(this).apply {
+                text = "複製 JSON 格式"
+                setOnClickListener { copyJson() }
+            },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        col.addView(resultRow)
 
         setContentView(ScrollView(this).apply { addView(col) })
 
@@ -145,7 +158,7 @@ class MainActivity : Activity() {
             pendingJson = savedInstanceState.getString("json")
             pendingName = savedInstanceState.getString("name") ?: pendingName
             savedInstanceState.getStringArrayList("tickets")?.let { usedTickets.addAll(it) }
-            if (pendingJson != null) saveBtn.visibility = View.VISIBLE
+            if (pendingJson != null) resultRow.visibility = View.VISIBLE
         }
         refreshVpnState()
     }
@@ -234,7 +247,7 @@ class MainActivity : Activity() {
 
         busy = true
         pendingJson = null
-        saveBtn.visibility = View.GONE
+        resultRow.visibility = View.GONE
         input.setText("")
         status.text = ""
         log("卡池編號 ${link.poolId}，ticket 已產生 ${link.ageSeconds()} 秒，立即驗證...")
@@ -248,7 +261,7 @@ class MainActivity : Activity() {
                     pendingJson = json
                     pendingName = "silver-palace_${link.roleId}_pool-${link.poolId}_$stamp.json"
                     log("抓取成功：共 ${records.size} 筆。")
-                    saveBtn.visibility = View.VISIBLE
+                    resultRow.visibility = View.VISIBLE
                     if (DnsVpnService.running) {
                         stopIntercept()
                         log("已自動停止攔截，遊戲的破幕紀錄可恢復正常。")
@@ -257,15 +270,23 @@ class MainActivity : Activity() {
             } catch (e: GachaException) {
                 runOnUiThread { log("失敗：${e.message}") }
             } catch (e: java.net.ConnectException) {
-                runOnUiThread { log("失敗：無法連線到抽卡伺服器。請確認本 App 沒有被攔截（內建攔截只作用於遊戲；若使用 Rethink，規則需只設在遊戲上），並檢查網路。") }
+                runOnUiThread { log("失敗：無法連線到抽卡伺服器，請檢查網路後重試。") }
             } catch (e: java.net.UnknownHostException) {
-                runOnUiThread { log("失敗：無法解析抽卡伺服器的網域。請確認本 App 沒有被攔截（內建攔截只作用於遊戲；若使用 Rethink，規則需只設在遊戲上），並檢查網路。") }
+                runOnUiThread { log("失敗：無法解析抽卡伺服器的網域，請檢查網路後重試。") }
             } catch (e: Exception) {
                 runOnUiThread { log("失敗：${e.javaClass.simpleName} ${e.message ?: ""}") }
             } finally {
                 busy = false
             }
         }.start()
+    }
+
+    private fun copyJson() {
+        val json = pendingJson ?: return
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("json", json))
+        log("已複製 JSON 格式。")
+        Toast.makeText(this, "已複製", Toast.LENGTH_SHORT).show()
     }
 
     private fun openSavePicker() {
