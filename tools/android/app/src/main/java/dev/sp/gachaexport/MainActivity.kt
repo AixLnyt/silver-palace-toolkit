@@ -264,7 +264,7 @@ class MainActivity : Activity() {
                     resultRow.visibility = View.VISIBLE
                     if (DnsVpnService.running) {
                         stopIntercept()
-                        log("已自動停止攔截，遊戲的破幕紀錄可恢復正常。")
+                        log("已自動停止攔截。請關閉遊戲的破幕紀錄視窗後重新打開；若仍無法載入，約等一分鐘或重開遊戲（遊戲暫存了連線失敗的結果）。")
                     }
                 }
             } catch (e: GachaException) {
