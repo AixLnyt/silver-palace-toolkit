@@ -59,30 +59,22 @@ object DnsPacket {
         return Query(buf.copyOfRange(12, 16), srcPort, dns, sb.toString().lowercase(), u16(dns, p), p + 4)
     }
 
-    /** 被攔截的網域：A 回 0.0.0.0、AAAA 回 ::，其他類型回「無資料」。 */
+    /**
+     * 被攔截的網域：一律回覆「查無此網域」（NXDOMAIN，不帶任何答案）。
+     * 失敗結果通常不會被瀏覽器快取，停止攔截後重新開啟頁面即可恢復。
+     */
     fun blockedDns(q: Query): ByteArray {
         val d = q.dns
         val out = ByteArrayOutputStream()
         out.write(d[0].toInt())
         out.write(d[1].toInt())
         out.write(0x80 or (d[2].toInt() and 0x01)) // QR=1，保留 RD
-        out.write(0x80) // RA=1，RCODE=0
+        out.write(0x83) // RA=1，RCODE=3（NXDOMAIN）
         out.write(0)
         out.write(1) // QDCOUNT
-        val answer = q.qtype == 1 || q.qtype == 28
-        out.write(0)
-        out.write(if (answer) 1 else 0) // ANCOUNT
+        out.write(0); out.write(0) // ANCOUNT
         out.write(0); out.write(0); out.write(0); out.write(0) // NSCOUNT、ARCOUNT
         out.write(d, 12, q.questionEnd - 12)
-        if (answer) {
-            out.write(0xC0); out.write(0x0C) // 名稱指向問題區
-            out.write(0); out.write(q.qtype)
-            out.write(0); out.write(1) // IN
-            out.write(0); out.write(0); out.write(0); out.write(5) // TTL
-            val rdLen = if (q.qtype == 1) 4 else 16
-            out.write(0); out.write(rdLen)
-            repeat(rdLen) { out.write(0) }
-        }
         return out.toByteArray()
     }
 
