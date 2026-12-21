@@ -21,9 +21,9 @@ An unofficial write-up of how the game's in-game web pages work, together with e
 | Item | Description | Status |
 |---|---|---|
 | [Gacha Record API Docs](docs/gacha_en.md) ([繁體中文](docs/gacha.md)) | Authentication flow, endpoints, parameters, response structure, and limits of the Revelation Records page | ✅ Done |
-| [Android export app](tools/android/) | Copy text from the in-game error screen; the app fetches and exports JSON | ✅ Tested (built-in interception and Rethink) |
+| [Android export app](tools/android/) | Continuous-mode interception; copy text from the in-game error page, then fetch and export merged JSON | 🚧 New version (continuous mode, merged export) not yet tested |
 | [Export JSON format](docs/export-format.md) (Traditional Chinese) | File format shared by both export tools | ✅ Defined |
-| [Windows export script](tools/windows/) | PowerShell script that exports JSON | 🚧 Output format updated, not yet tested |
+| [Windows export app](tools/windows/) | Desktop app (single exe) that watches the clipboard in the background and exports merged JSON | 🚧 New app not yet tested |
 | Account game data | How other endpoints are obtained, and their docs | ❌ Not started |
 
 Status: ✅ done / supported, 🚧 in progress, ❌ not supported / not done. (The docs under `docs/` use ✅ verified, 🔶 inferred, ❓ unverified separately, to show how reliable each fact is.)
@@ -31,7 +31,7 @@ Status: ✅ done / supported, 🚧 in progress, ❌ not supported / not done. (T
 ## Downloads
 
 - **Android app**: download `sp-gacha-export.apk` from the [latest build page](https://github.com/AixLnyt/silver-palace-toolkit/releases/tag/latest) (rebuilt automatically on every update). Installing requires allowing apps from unknown sources.
-- **Windows script**: [`tools/windows/sp_gacha.ps1`](tools/windows/sp_gacha.ps1). See the [guide](tools/windows/README.md) (Traditional Chinese).
+- **Windows app**: `sp-gacha-export.exe` on the same page, no installation needed. See the [guide](tools/windows/README.md) (Traditional Chinese).
 
 ## Layout
 
@@ -40,8 +40,8 @@ Status: ✅ done / supported, 🚧 in progress, ❌ not supported / not done. (T
 ├── docs/            API docs
 ├── tools/
 │   ├── android/     Android export app (Kotlin)
-│   └── windows/     Windows export script (PowerShell)
-└── .github/workflows/   Android build
+│   └── windows/     Windows export app (C#, WinForms)
+└── .github/workflows/   Android and Windows builds
 ```
 
 ## License

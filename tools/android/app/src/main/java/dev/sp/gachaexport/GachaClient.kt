@@ -30,7 +30,7 @@ class GachaClient(private val log: (String) -> Unit) {
         if (!result.isNullOrEmpty()) throw GachaException(explain(result))
 
         val token = Regex("GACHA_ACCESS_TOKEN\\s*=\\s*\"([^\"]*)\"").find(html)?.groupValues?.get(1)
-        if (token.isNullOrEmpty()) throw GachaException("沒有取得 token，ticket 可能已過期。請重新打開破幕紀錄再複製。")
+        if (token.isNullOrEmpty()) throw GachaException(I18n.t("err_token"))
         val listPath = Regex("GACHA_LIST_URL\\s*=\\s*\"([^\"]*)\"").find(html)?.groupValues?.get(1)
             ?.takeIf { it.isNotEmpty() } ?: "/server/index.php/gacha/get_list"
         val listUrl = if (listPath.startsWith("http")) listPath else base + listPath
@@ -136,8 +136,8 @@ class GachaClient(private val log: (String) -> Unit) {
     }
 
     private fun explain(code: String): String = when (code) {
-        "invalid_ticket" -> "驗證未通過（invalid_ticket）：ticket 已過期或已被使用。請回遊戲重新打開破幕紀錄，再複製一次。"
-        "invalid_sign" -> "驗證未通過（invalid_sign）：連結可能複製不完整，請重新全選複製。"
-        else -> "驗證未通過（$code）。請重新打開破幕紀錄再複製。"
+        "invalid_ticket" -> I18n.t("err_ticket")
+        "invalid_sign" -> I18n.t("err_sign")
+        else -> I18n.t("err_other", code)
     }
 }

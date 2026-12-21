@@ -5,3 +5,8 @@ local.properties
 *.iml
 *.apk
 .vscode/
+
+# C# / .NET
+bin/
+obj/
+publish/

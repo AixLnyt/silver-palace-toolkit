@@ -21,9 +21,9 @@
 | 項目 | 說明 | 狀態 |
 |---|---|---|
 | [抽卡紀錄 API 文件](docs/gacha.md)（[English](docs/gacha_en.md)） | 破幕紀錄的驗證流程、端點、參數、回應結構與限制 | ✅ 已完成 |
-| [Android 匯出 App](tools/android/) | 從遊戲錯誤畫面複製文字，自動抓取並匯出 JSON | ✅ 已實測（內建攔截與 Rethink 皆可） |
+| [Android 匯出 App](tools/android/) | 持續模式攔截，從遊戲錯誤畫面複製文字，自動抓取並合併匯出 JSON | 🚧 新版（持續模式、合併匯出）尚未實測 |
 | [匯出 JSON 格式](docs/export-format.md) | 兩個匯出工具共用的檔案格式 | ✅ 已定義 |
-| [Windows 匯出腳本](tools/windows/) | PowerShell 腳本，匯出 JSON | 🚧 輸出格式已更新，尚未實測 |
+| [Windows 匯出程式](tools/windows/) | 視窗程式（單一 exe），背景自動偵測剪貼簿並合併匯出 JSON | 🚧 新程式尚未實測 |
 | 帳號遊戲資料 | 其他端點的取得方式與文件 | ❌ 尚未開始 |
 
 狀態標記：✅ 已完成 / 支援、🚧 開發中、❌ 不支援 / 未完成。（`docs/` 內的文件另以 ✅ 已驗證、🔶 推定、❓ 未驗證標示資訊的可靠程度。）
@@ -31,7 +31,7 @@
 ## 下載
 
 - **Android App**：至[最新版下載頁](https://github.com/AixLnyt/silver-palace-toolkit/releases/tag/latest)下載 `sp-gacha-export.apk`（每次更新自動建置）。安裝時需允許安裝未知來源的應用程式。
-- **Windows 腳本**：[`tools/windows/sp_gacha.ps1`](tools/windows/sp_gacha.ps1)，使用方式見[說明](tools/windows/README.md)。
+- **Windows 程式**：同一頁下載 `sp-gacha-export.exe`，免安裝，使用方式見[說明](tools/windows/README.md)。
 
 ## 專案結構
 
@@ -40,8 +40,8 @@
 ├── docs/            API 文件與匯出格式說明
 ├── tools/
 │   ├── android/     Android 匯出 App（Kotlin）
-│   └── windows/     Windows 匯出腳本（PowerShell）
-└── .github/workflows/   Android 自動建置
+│   └── windows/     Windows 匯出程式（C#，WinForms）
+└── .github/workflows/   Android 與 Windows 自動建置
 ```
 
 ## 授權

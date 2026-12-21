@@ -1,0 +1,91 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/android/**"
+      - "tools/windows/**"
+      - ".github/workflows/build.yml"
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "tools/android/**"
+      - "tools/windows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: 建置除錯版 APK
+        run: gradle assembleDebug --no-daemon
+      - name: 重新命名 APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk sp-gacha-export.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: tools/android/sp-gacha-export.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: 建置單一檔案 exe
+        run: >
+          dotnet publish tools/windows/SpGachaExport/SpGachaExport.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -o publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: publish/sp-gacha-export.exe
+
+  publish:
+    needs: [android, windows]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: 更新「最新版」下載頁（推送到 main 時）
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: 最新版（自動建置）
+          body: 每次推送到 main 且 Android 或 Windows 有變動時自動更新（Android 為除錯版 APK，Windows 為單一檔案 exe）。
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          files: |
+            dist/sp-gacha-export.apk
+            dist/sp-gacha-export.exe
+      - name: 發佈正式版本（僅限 v 開頭的標籤）
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/sp-gacha-export.apk
+            dist/sp-gacha-export.exe
