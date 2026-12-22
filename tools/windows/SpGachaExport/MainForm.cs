@@ -132,18 +132,64 @@ public sealed class MainForm : Form
 
     private Button MakeButton(bool primary, int x, int y, int w, int h)
     {
-        var b = new Button
+        var b = new InkButton
         {
-            FlatStyle = FlatStyle.Flat, UseVisualStyleBackColor = false,
+            Primary = primary,
             Left = S(x), Top = S(y), Width = S(w), Height = S(h),
             Font = primary ? _fBtnBold : _fBtn,
-            BackColor = primary ? Ink : Paper, ForeColor = primary ? Light : Ink,
-            Cursor = Cursors.Hand,
         };
-        b.FlatAppearance.BorderColor = Ink;
-        b.FlatAppearance.BorderSize = 2;
         Controls.Add(b);
         return b;
+    }
+
+    /// <summary>自行繪製的按鈕：停用時改為紙色底、灰框灰字，避免黑底配灰字看不清楚。</summary>
+    private sealed class InkButton : Button
+    {
+        public bool Primary;
+        private bool _hover;
+
+        public InkButton()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            Cursor = Cursors.Hand;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Color fill, border, text;
+            if (!Enabled)
+            {
+                fill = Paper;
+                border = Color.FromArgb(0xA8, 0xA3, 0x98);
+                text = Color.FromArgb(0x8C, 0x87, 0x7C);
+            }
+            else if (Primary)
+            {
+                fill = _hover ? Color.FromArgb(0x35, 0x35, 0x3B) : Ink;
+                border = Ink;
+                text = Light;
+            }
+            else
+            {
+                fill = _hover ? Color.FromArgb(0xDB, 0xD5, 0xC6) : Paper;
+                border = Ink;
+                text = Ink;
+            }
+
+            var g = e.Graphics;
+            using (var br = new SolidBrush(fill)) g.FillRectangle(br, ClientRectangle);
+            var bw = Math.Max(2, (int)Math.Round(2 * DeviceDpi / 96f));
+            using (var pen = new Pen(border, bw) { Alignment = System.Drawing.Drawing2D.PenAlignment.Inset })
+                g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            TextRenderer.DrawText(g, Text, Font, ClientRectangle, text,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+        }
     }
 
     // ---------- 畫面文字與狀態 ----------
