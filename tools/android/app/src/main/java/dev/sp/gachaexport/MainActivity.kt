@@ -2,6 +2,7 @@ package dev.sp.gachaexport
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -58,9 +59,7 @@ class MainActivity : Activity() {
     private lateinit var detailsToggle: TextView
     private lateinit var detailsBox: LinearLayout
     private lateinit var logText: TextView
-    private lateinit var pasteInput: EditText
-    private lateinit var readBtn: Button
-    private lateinit var fetchBtn: Button
+    private lateinit var manualBtn: Button
     private lateinit var restartLink: TextView
     private lateinit var pkgInput: EditText
     private lateinit var hintText: TextView
@@ -102,7 +101,7 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         // 回到本 App 時順便讀一次剪貼簿（Android 10 以上只有前景才能讀）
-        if (hasFocus) readClipboard(manual = false)
+        if (hasFocus) readClipboard()
     }
 
     // ---------- 介面 ----------
@@ -278,26 +277,14 @@ class MainActivity : Activity() {
             setTextIsSelectable(true)
         }
         detailsBox.addView(logText)
-        pasteInput = EditText(this).apply {
-            textSize = 13f
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            minLines = 2
-            maxLines = 5
-            gravity = Gravity.TOP
-        }
-        detailsBox.addView(pasteInput)
-        val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        readBtn = styledButton(false).apply {
+        manualBtn = styledButton(false).apply {
             textSize = 14f
-            setOnClickListener { readClipboard(manual = true) }
+            setOnClickListener { showPasteDialog() }
         }
-        fetchBtn = styledButton(false).apply {
-            textSize = 14f
-            setOnClickListener { startFromText(pasteInput.text.toString()) }
-        }
-        r.addView(readBtn, LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(6) })
-        r.addView(fetchBtn, LinearLayout.LayoutParams(0, dp(44), 1f))
-        detailsBox.addView(r)
+        detailsBox.addView(
+            manualBtn,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)).apply { topMargin = dp(12) }
+        )
         pkgInput = EditText(this).apply {
             textSize = 13f
             setText(DnsVpnService.DEFAULT_PACKAGE)
@@ -331,9 +318,7 @@ class MainActivity : Activity() {
         copyBtn.text = I18n.t("copy_json")
         val open = detailsBox.visibility == View.VISIBLE
         detailsToggle.text = I18n.t("details") + if (open) " ▾" else " ▸"
-        pasteInput.hint = I18n.t("paste_hint")
-        readBtn.text = I18n.t("read_clip")
-        fetchBtn.text = I18n.t("fetch")
+        manualBtn.text = I18n.t("manual_btn")
         restartLink.text = I18n.t("restart")
         pkgInput.hint = I18n.t("pkg_hint")
         refreshAll()
@@ -448,14 +433,11 @@ class MainActivity : Activity() {
 
     // ---------- 抓取 ----------
 
-    private fun readClipboard(manual: Boolean) {
+    private fun readClipboard() {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = cm.primaryClip
         val text = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(this)?.toString() else null
-        if (text.isNullOrBlank() || LinkParser.find(text) == null) {
-            if (manual) Toast.makeText(this, I18n.t("toast_nolink"), Toast.LENGTH_SHORT).show()
-            return
-        }
+        if (text.isNullOrBlank() || LinkParser.find(text) == null) return
         startFromText(text, clearClipboard = cm)
     }
 
@@ -465,9 +447,26 @@ class MainActivity : Activity() {
             Capture.Result.USED -> Toast.makeText(this, I18n.t("toast_used"), Toast.LENGTH_SHORT).show()
             Capture.Result.STARTED -> {
                 clearClipboard?.setPrimaryClip(ClipData.newPlainText("", ""))
-                pasteInput.setText("")
             }
         }
+    }
+
+    /** 備案：手機讀不到剪貼簿時，才需要手動貼上。 */
+    private fun showPasteDialog() {
+        val input = EditText(this).apply {
+            textSize = 13f
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 3
+            maxLines = 6
+            gravity = Gravity.TOP
+        }
+        AlertDialog.Builder(this)
+            .setTitle(I18n.t("manual_title"))
+            .setMessage(I18n.t("manual_msg"))
+            .setView(input)
+            .setPositiveButton(I18n.t("fetch")) { _, _ -> startFromText(input.text.toString()) }
+            .setNegativeButton(I18n.t("cancel"), null)
+            .show()
     }
 
     // ---------- 匯出 ----------
