@@ -4,7 +4,7 @@
 ![game](https://img.shields.io/badge/game-Silver_Palace-8A2BE2)
 ![docs](https://img.shields.io/badge/docs-zh--TW_%7C_EN-blue)
 ![last verified](https://img.shields.io/badge/last_verified-2026--12-brightgreen)
-![license](https://img.shields.io/github/license/AixLnyt/silver-palace-toolkit)
+![license](https://img.shields.io/github/license/AixLnyt/silverpalace-toolkit)
 
 [繁體中文](README.md) | **English**
 
@@ -30,7 +30,7 @@ Status: ✅ done / supported, 🚧 in progress, ❌ not supported / not done. (T
 
 ## Downloads
 
-- **Android app**: download `sp-gacha-export.apk` from the [latest build page](https://github.com/AixLnyt/silver-palace-toolkit/releases/tag/latest) (rebuilt automatically on every update). Installing requires allowing apps from unknown sources.
+- **Android app**: download `sp-gacha-export.apk` from the [latest build page](https://github.com/AixLnyt/silverpalace-toolkit/releases/tag/latest) (rebuilt automatically on every update). Installing requires allowing apps from unknown sources.
 - **Windows app**: `sp-gacha-export.exe` on the same page, no installation needed. See the [guide](tools/windows/README.md) (Traditional Chinese).
 
 ## Layout

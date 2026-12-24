@@ -4,7 +4,7 @@
 ![game](https://img.shields.io/badge/game-Silver_Palace-8A2BE2)
 ![docs](https://img.shields.io/badge/docs-zh--TW_%7C_EN-blue)
 ![last verified](https://img.shields.io/badge/last_verified-2026--12-brightgreen)
-![license](https://img.shields.io/github/license/AixLnyt/silver-palace-toolkit)
+![license](https://img.shields.io/github/license/AixLnyt/silverpalace-toolkit)
 
 **繁體中文** | [English](README_en.md)
 
@@ -30,7 +30,7 @@
 
 ## 下載
 
-- **Android App**：至[最新版下載頁](https://github.com/AixLnyt/silver-palace-toolkit/releases/tag/latest)下載 `sp-gacha-export.apk`（每次更新自動建置）。安裝時需允許安裝未知來源的應用程式。
+- **Android App**：至[最新版下載頁](https://github.com/AixLnyt/silverpalace-toolkit/releases/tag/latest)下載 `sp-gacha-export.apk`（每次更新自動建置）。安裝時需允許安裝未知來源的應用程式。
 - **Windows 程式**：同一頁下載 `sp-gacha-export.exe`，免安裝，使用方式見[說明](tools/windows/README.md)。
 
 ## 專案結構

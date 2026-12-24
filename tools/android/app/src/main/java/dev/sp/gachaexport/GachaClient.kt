@@ -16,13 +16,17 @@ data class Record(
 
 class GachaException(message: String) : Exception(message)
 
+/** 階段一的結果：之後翻頁只需要這些，不再需要 ticket。 */
+data class Redeemed(val token: String, val listUrl: String, val base: String)
+
 /** 用連結換取 token，再依游標翻完所有分頁。流程見 API 文件。 */
 class GachaClient(private val log: (String) -> Unit) {
 
     private val userAgent =
         "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36"
 
-    fun fetchAll(link: Link): List<Record> {
+    /** 階段一：用 ticket 換 token。ticket 約 24 秒失效，收到連結就要立刻執行。 */
+    fun redeem(link: Link): Redeemed {
         val base = "https://${link.host}"
 
         val (finalUrl, html) = openWithRedirects(link.url)
@@ -35,7 +39,12 @@ class GachaClient(private val log: (String) -> Unit) {
             ?.takeIf { it.isNotEmpty() } ?: "/server/index.php/gacha/get_list"
         val listUrl = if (listPath.startsWith("http")) listPath else base + listPath
         ensureOfficialHost(listUrl)
+        return Redeemed(token, listUrl, base)
+    }
 
+    /** 階段二：依游標翻完所有分頁。可以排隊執行。 */
+    fun fetchPages(redeemed: Redeemed): List<Record> {
+        val (token, listUrl, base) = redeemed
         val rows = ArrayList<Array<String>>() // date, poolType, itemType, name, level
         var cursor = ""
         var total = 1

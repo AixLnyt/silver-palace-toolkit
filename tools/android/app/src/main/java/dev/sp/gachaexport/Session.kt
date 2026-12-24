@@ -4,6 +4,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 data class PoolData(val poolId: Int, val lang: String, val fetchedAt: String, val records: List<Record>)
 
+data class Job(val poolId: Int, val fetching: Boolean)
+
 /** 一輪匯出的狀態（行程內共用，螢幕旋轉或切到遊戲都不會遺失）。 */
 object Session {
     val ORDER = listOf(2001, 3001, 1001, 1002, 4001)
@@ -13,6 +15,7 @@ object Session {
 
     private val pools = LinkedHashMap<Int, PoolData>()
     private val used = HashSet<String>()
+    private val jobs = LinkedHashMap<String, Job>() // ticket -> 尚未完成的工作（依複製順序）
     val logs = CopyOnWriteArrayList<String>()
     private val listeners = CopyOnWriteArrayList<() -> Unit>()
 
@@ -24,6 +27,34 @@ object Session {
 
     @Synchronized
     fun tryUse(ticket: String): Boolean = used.add(ticket)
+
+    @Synchronized
+    fun enqueue(ticket: String, poolId: Int) {
+        jobs[ticket] = Job(poolId, false)
+        fire()
+    }
+
+    @Synchronized
+    fun startFetch(ticket: String) {
+        jobs[ticket]?.let { jobs[ticket] = it.copy(fetching = true) }
+        fire()
+    }
+
+    @Synchronized
+    fun finish(ticket: String) {
+        jobs.remove(ticket)
+        fire()
+    }
+
+    @Synchronized
+    fun pending(): Int = jobs.size
+
+    /** 卡池的處理狀態：true 抓取中、false 排隊中、null 沒有工作。 */
+    @Synchronized
+    fun jobState(poolId: Int): Boolean? {
+        val mine = jobs.values.filter { it.poolId == poolId }
+        return if (mine.isEmpty()) null else mine.any { it.fetching }
+    }
 
     /** 加入一個卡池的資料；若帳號與本輪不同則清空重來，回傳 true。 */
     @Synchronized

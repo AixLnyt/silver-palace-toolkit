@@ -312,7 +312,11 @@ class MainActivity : Activity() {
         detailsBox.addView(restartLink)
         col.addView(detailsBox)
 
-        setContentView(ScrollView(this).apply { addView(col) })
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true // 內容比螢幕短時也填滿
+            setBackgroundColor(paper)
+            addView(col)
+        })
     }
 
     private fun applyTexts() {
@@ -368,8 +372,13 @@ class MainActivity : Activity() {
                 },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             )
+            val job = Session.jobState(id)
             row.addView(TextView(this).apply {
-                if (p != null) {
+                if (job != null) {
+                    text = I18n.t(if (job) "st_fetching" else "st_queued")
+                    textSize = 14f
+                    setTextColor(red)
+                } else if (p != null) {
                     text = "✓ ${p.records.size}" + I18n.t("unit")
                     textSize = 15f
                     typeface = Typeface.DEFAULT_BOLD
