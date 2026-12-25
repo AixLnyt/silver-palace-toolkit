@@ -6,12 +6,14 @@ on:
     paths:
       - "tools/android/**"
       - "tools/windows/**"
+      - "tools/windows-tauri/**"
       - ".github/workflows/build.yml"
     tags: ["v*"]
   pull_request:
     paths:
       - "tools/android/**"
       - "tools/windows/**"
+      - "tools/windows-tauri/**"
   workflow_dispatch:
 
 permissions:
@@ -61,8 +63,28 @@ jobs:
           name: windows
           path: publish/sp-gacha-export.exe
 
+  windows-tauri:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: tools/windows-tauri
+    steps:
+      - uses: actions/checkout@v4
+      - name: 執行單元測試
+        run: cargo test --locked --lib
+      - name: 建置 Tauri 版 exe
+        run: cargo build --locked --release
+      - name: 重新命名並顯示大小
+        run: |
+          cp target/release/sp-gacha-export.exe sp-gacha-export-tauri.exe
+          ls -l sp-gacha-export-tauri.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-tauri
+          path: tools/windows-tauri/sp-gacha-export-tauri.exe
+
   publish:
-    needs: [android, windows]
+    needs: [android, windows, windows-tauri]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -82,6 +104,7 @@ jobs:
           files: |
             dist/sp-gacha-export.apk
             dist/sp-gacha-export.exe
+            dist/sp-gacha-export-tauri.exe
       - name: 發佈正式版本（僅限 v 開頭的標籤）
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
@@ -89,3 +112,4 @@ jobs:
           files: |
             dist/sp-gacha-export.apk
             dist/sp-gacha-export.exe
+            dist/sp-gacha-export-tauri.exe

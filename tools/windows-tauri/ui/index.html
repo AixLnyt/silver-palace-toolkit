@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>sp-gacha-export</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <ol id="steps"></ol>
+  <p id="uid" class="small"></p>
+</aside>
+<main>
+  <header>
+    <span id="no" class="small"></span>
+    <nav><button class="link" id="zh">中文</button><button class="link" id="en">English</button></nav>
+  </header>
+  <div class="title"><h1 id="status"></h1><button class="link" id="action"></button></div>
+  <p id="note"></p>
+  <p id="msg"></p>
+  <h2><span id="sec"></span>　<span id="progress"></span></h2>
+  <table>
+    <thead><tr><th id="th_pool"></th><th id="th_id"></th><th id="th_count" class="num"></th><th id="th_status" class="num"></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <footer>
+    <button class="link" id="folder"></button>
+    <span><button class="btn" id="copy"></button><button class="btn primary" id="save"></button></span>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
