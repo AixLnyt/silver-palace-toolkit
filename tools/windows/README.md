@@ -25,7 +25,8 @@ API 的運作方式見[抽卡紀錄 API 文件](../../docs/gacha.md)。
 
 - 第一次執行時，Windows SmartScreen 可能顯示「Windows 已保護您的電腦」，這是未簽章程式的常見提示：點「其他資訊」→「仍要執行」。
 - 程式使用 18733 連接埠，若被占用會顯示提示。
-- 檔案較大（約數十 MB），因為內含 .NET 執行環境，不需要另外安裝。
+- 可以連續複製多個卡池：收到連結立刻換 token，再依序翻頁。
+- 需要系統的 Microsoft Edge WebView2 Runtime（Windows 11 已內建；較舊的 Windows 10 可能需要另外安裝）。
 
 ## 匯出格式
 
@@ -33,10 +34,11 @@ API 的運作方式見[抽卡紀錄 API 文件](../../docs/gacha.md)。
 
 ## 建置
 
-推送到 GitHub 後，GitHub Actions 會自動建置，`sp-gacha-export.exe` 會放在 Releases 的「最新版」頁面。本機建置需要 .NET 8 SDK：
+推送到 GitHub 後，GitHub Actions 會自動建置，`sp-gacha-export.exe` 會放在 Releases 的「最新版」頁面。本機建置需要 Rust（MSVC）：
 
 ```powershell
-dotnet publish SpGachaExport/SpGachaExport.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+cargo test --lib
+cargo build --release
 ```
 
 ## 授權

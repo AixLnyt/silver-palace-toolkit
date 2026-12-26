@@ -27,7 +27,7 @@ struct App {
 
 type Shared = Arc<App>;
 
-// ---------- 設定（與 C# 版共用同一個檔案） ----------
+// ---------- 設定 ----------
 
 fn settings_path() -> Option<PathBuf> {
     std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("SpGachaExport").join("settings.txt"))

@@ -24,7 +24,7 @@ fn main() {
     use windows_sys::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
     use windows_sys::Win32::System::Threading::CreateMutexW;
 
-    // 與 C# 版共用名稱，兩個版本不會同時搶系統代理
+    // 只允許開一個，避免兩個程式同時搶系統代理
     let name = wide("SpGachaExport.SingleInstance");
     let _mutex = unsafe { CreateMutexW(std::ptr::null(), 1, name.as_ptr()) };
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {

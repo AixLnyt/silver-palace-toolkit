@@ -21,9 +21,9 @@ An unofficial write-up of how the game's in-game web pages work, together with e
 | Item | Description | Status |
 |---|---|---|
 | [Gacha Record API Docs](docs/gacha.en.md) ([繁體中文](docs/gacha.md)) | Authentication flow, endpoints, parameters, response structure, and limits of the Revelation Records page | ✅ Done |
-| [Android export app](tools/android/) | Continuous-mode interception; copy text from the in-game error page, then fetch and export merged JSON | 🚧 New version (continuous mode, merged export) not yet tested |
+| [Android export app](tools/android/) | Continuous-mode interception; copy text from the in-game error page, then fetch and export merged JSON | ✅ Tested |
 | [Export JSON format](docs/export-format.md) (Traditional Chinese) | File format shared by both export tools | ✅ Defined |
-| [Windows export app](tools/windows/) | Desktop app (single exe) that watches the clipboard in the background and exports merged JSON | 🚧 New app not yet tested |
+| [Windows export app](tools/windows/) | Desktop app (single exe) that watches the clipboard in the background and exports merged JSON | ✅ Tested |
 | Account game data | How other endpoints are obtained, and their docs | ❌ Not started |
 
 Status: ✅ done / supported, 🚧 in progress, ❌ not supported / not done. (The docs under `docs/` use ✅ verified, 🔶 inferred, ❓ unverified separately, to show how reliable each fact is.)
@@ -40,7 +40,7 @@ Status: ✅ done / supported, 🚧 in progress, ❌ not supported / not done. (T
 ├── docs/            API docs
 ├── tools/
 │   ├── android/     Android export app (Kotlin)
-│   └── windows/     Windows export app (C#, WinForms)
+│   └── windows/     Windows export app (Rust, Tauri)
 └── .github/workflows/   Android and Windows builds
 ```
 

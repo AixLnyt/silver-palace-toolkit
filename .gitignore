@@ -6,7 +6,3 @@ local.properties
 *.apk
 .vscode/
 
-# C# / .NET
-bin/
-obj/
-publish/
