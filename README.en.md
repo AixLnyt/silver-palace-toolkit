@@ -20,7 +20,7 @@ An unofficial write-up of how the game's in-game web pages work, together with e
 
 | Item | Description | Status |
 |---|---|---|
-| [Gacha Record API Docs](docs/gacha_en.md) ([繁體中文](docs/gacha.md)) | Authentication flow, endpoints, parameters, response structure, and limits of the Revelation Records page | ✅ Done |
+| [Gacha Record API Docs](docs/gacha.en.md) ([繁體中文](docs/gacha.md)) | Authentication flow, endpoints, parameters, response structure, and limits of the Revelation Records page | ✅ Done |
 | [Android export app](tools/android/) | Continuous-mode interception; copy text from the in-game error page, then fetch and export merged JSON | 🚧 New version (continuous mode, merged export) not yet tested |
 | [Export JSON format](docs/export-format.md) (Traditional Chinese) | File format shared by both export tools | ✅ Defined |
 | [Windows export app](tools/windows/) | Desktop app (single exe) that watches the clipboard in the background and exports merged JSON | 🚧 New app not yet tested |

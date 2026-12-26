@@ -8,7 +8,7 @@
 ![last verified](https://img.shields.io/badge/last_verified-2026--12-brightgreen)
 ![license](https://img.shields.io/github/license/AixLnyt/silverpalace-toolkit)
 
-**繁體中文** | [English](gacha_en.md)
+**繁體中文** | [English](gacha.en.md)
 
 [← 回到專案首頁](../README.md)
 

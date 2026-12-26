@@ -6,7 +6,7 @@
 ![last verified](https://img.shields.io/badge/last_verified-2026--12-brightgreen)
 ![license](https://img.shields.io/github/license/AixLnyt/silverpalace-toolkit)
 
-**繁體中文** | [English](README_en.md)
+**繁體中文** | [English](README.en.md)
 
 非官方整理《白銀之城》遊戲內網頁介面的運作方式，並提供對應的匯出工具。內容來自對自己帳號的觀察，僅供學習與研究。
 
@@ -20,7 +20,7 @@
 
 | 項目 | 說明 | 狀態 |
 |---|---|---|
-| [抽卡紀錄 API 文件](docs/gacha.md)（[English](docs/gacha_en.md)） | 破幕紀錄的驗證流程、端點、參數、回應結構與限制 | ✅ 已完成 |
+| [抽卡紀錄 API 文件](docs/gacha.md)（[English](docs/gacha.en.md)） | 破幕紀錄的驗證流程、端點、參數、回應結構與限制 | ✅ 已完成 |
 | [Android 匯出 App](tools/android/) | 持續模式攔截，從遊戲錯誤畫面複製文字，自動抓取並合併匯出 JSON | 🚧 新版（持續模式、合併匯出）尚未實測 |
 | [匯出 JSON 格式](docs/export-format.md) | 兩個匯出工具共用的檔案格式 | ✅ 已定義 |
 | [Windows 匯出程式](tools/windows/) | 視窗程式（單一 exe），背景自動偵測剪貼簿並合併匯出 JSON | 🚧 新程式尚未實測 |

@@ -11,7 +11,8 @@ struct Data {
     zh: bool,
     exports: u32,
     session: Session,
-    jobs: HashMap<String, (i32, bool)>, // ticket -> (卡池, 抓取中)
+    jobs: Vec<(String, i32, bool)>, // (ticket, 卡池, 抓取中)，依複製順序
+    frac: f64,                      // 目前卡池的抓取進度 0..1
     msg: String,
     msg_err: bool,
     saved: bool,
@@ -74,6 +75,9 @@ struct View {
     steps: [u8; 3], // 0 = 等待、1 = 進行中、2 = 完成
     progress: String,
     rows: Vec<Row>,
+    queue: Vec<i32>,
+    active: Option<i32>,
+    frac: f64,
     msg: String,
     msg_err: bool,
     has_data: bool,
@@ -96,7 +100,7 @@ fn view(d: &Data) -> View {
         .iter()
         .map(|&id| {
             let pool = d.session.pools.get(&id);
-            let job = d.jobs.values().filter(|j| j.0 == id).map(|j| j.1).max();
+            let job = d.jobs.iter().filter(|j| j.1 == id).map(|j| j.2).max();
             let status = match (job, pool) {
                 (Some(true), _) => i18n::t(zh, "st_fetching"),
                 (Some(false), _) => i18n::t(zh, "st_queued"),
@@ -125,6 +129,9 @@ fn view(d: &Data) -> View {
         ],
         progress: format!("{} / {}", d.session.pools.len(), ORDER.len()),
         rows,
+        queue: d.jobs.iter().filter(|j| !j.2).map(|j| j.1).collect(),
+        active: d.jobs.iter().find(|j| j.2).map(|j| j.1),
+        frac: d.frac,
         msg: d.msg.clone(),
         msg_err: d.msg_err,
         has_data: has,
@@ -196,7 +203,7 @@ fn handle_link(handle: &AppHandle, app: &Shared, link: link::Link) {
     update(handle, app, |d| {
         zh = d.zh;
         waiting = d.jobs.len();
-        d.jobs.insert(ticket, (link.pool_id, false));
+        d.jobs.push((ticket, link.pool_id, false));
         let pool = link.pool_id.to_string();
         let text = if waiting == 0 {
             i18n::tf(zh, "msg_fetching", &[&pool, &link.age_seconds().to_string()])
@@ -213,12 +220,14 @@ fn handle_link(handle: &AppHandle, app: &Shared, link: link::Link) {
         move |redeemed| {
             let result = redeemed.and_then(|r| {
                 update(&h, &a, |d| {
-                    if let Some(j) = d.jobs.get_mut(&link.ticket) {
-                        j.1 = true;
+                    d.frac = 0.0;
+                    if let Some(j) = d.jobs.iter_mut().find(|j| j.0 == link.ticket) {
+                        j.2 = true;
                     }
                 });
                 gacha::Client::new(zh)?.fetch_pages(&r, |page, total| {
                     update(&h, &a, |d| {
+                        d.frac = page as f64 / total as f64;
                         message(d, i18n::tf(d.zh, "msg_page", &[&page.to_string(), &total.to_string()]), false)
                     })
                 })
@@ -234,7 +243,7 @@ fn finish(handle: &AppHandle, app: &Shared, link: &link::Link, result: Result<Ve
     let mut zh = true;
     update(handle, app, |d| {
         zh = d.zh;
-        d.jobs.remove(&link.ticket);
+        d.jobs.retain(|j| j.0 != link.ticket);
         let name = i18n::pool_name(zh, link.pool_id);
         match result {
             Ok(records) => {
@@ -394,7 +403,8 @@ pub fn run() {
             zh,
             exports,
             session: Session::default(),
-            jobs: HashMap::new(),
+            jobs: Vec::new(),
+            frac: 0.0,
             msg: String::new(),
             msg_err: false,
             saved: false,

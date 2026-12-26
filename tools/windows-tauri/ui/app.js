@@ -20,6 +20,43 @@ async function flash(id, command, zh, en) {
   render(last);
 }
 
+// 排隊輸送帶：每個卡池固定一個方塊，只改位置，移動交給 CSS transition
+const blocks = new Map();
+
+function makeBlock(id) {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.innerHTML = '<path class="left" d="M-24 0L0 12v10L-24 10z"/><path class="right" d="M24 0L0 12v10l24-12z"/>'
+    + '<path class="top" d="M0-12L24 0 0 12-24 0z"/>'
+    + '<g class="tag"><rect x="-27" y="-36" width="54" height="18"/><text y="-23"></text></g>';
+  $('blocks').append(g);
+  blocks.set(id, g);
+  return g;
+}
+
+function drawBelt(v) {
+  const done = v.rows.filter((r) => r.count !== null && !r.busy).map((r) => r.id);
+  for (const r of v.rows) {
+    const g = blocks.get(r.id) ?? makeBlock(r.id);
+    g.querySelector('text').textContent = v.zh ? r.name : r.id;
+    let state = 'gone', x = 20, y = 92;
+    const slot = v.queue.indexOf(r.id);
+    if (v.active === r.id) {
+      state = 'active';
+      x = 270 + v.frac * 200;
+    } else if (slot >= 0) {
+      state = 'wait';
+      x = 200 - slot * 56;
+    } else if (done.includes(r.id)) {
+      state = 'done';
+      x = 600;
+      y = 92 - done.indexOf(r.id) * 11;
+    }
+    g.setAttribute('class', 'block ' + state);
+    g.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  $('anim').hidden = !v.rows.some((r) => r.busy || r.count !== null);
+}
+
 function render(v) {
   last = v;
   const t = v.text;
@@ -27,8 +64,7 @@ function render(v) {
     $(id).textContent = t[id];
   }
   for (const [id, d] of Object.entries(done)) $(id).textContent = v.zh ? d.zh : d.en;
-  // 動畫元素固定在頁面上，只切換顯示，更新頁數時才不會重頭播放
-  $('anim').hidden = !v.rows.some((r) => r.busy);
+  drawBelt(v);
   $('no').textContent = v.no;
   $('progress').textContent = v.progress;
   $('uid').textContent = 'UID ' + v.uid;
@@ -57,6 +93,8 @@ $('action').onclick = () => invoke('toggle');
 $('copy').onclick = () => flash('copy', 'copy_json', '已複製', 'Copied');
 $('save').onclick = () => flash('save', 'save_json', '已儲存', 'Saved');
 $('folder').onclick = () => invoke('open_folder');
+// 用滑鼠點完就移除焦點，避免留下紅框；鍵盤操作時仍保留
+document.addEventListener('click', (e) => { if (e.detail > 0) e.target.closest('button')?.blur(); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
 listen('view', (e) => render(e.payload)).then(() => invoke('state')).then(render);

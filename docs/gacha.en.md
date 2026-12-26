@@ -10,7 +10,7 @@
 
 [繁體中文](gacha.md) | **English**
 
-[← Back to the project home](../README_en.md)
+[← Back to the project home](../README.en.md)
 
 An unofficial write-up of the endpoints behind the in-game "Revelation Records" (破幕紀錄) page: authentication flow, endpoints, parameters, response structure, and limits. Based on observing the author's own account and on reading the page's front-end script `gacha.js`, for learning and research only.
 
