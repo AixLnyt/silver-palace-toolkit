@@ -25,9 +25,10 @@ const blocks = new Map();
 
 function makeBlock(id) {
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  g.innerHTML = '<path class="left" d="M-24 0L0 12v10L-24 10z"/><path class="right" d="M24 0L0 12v10l24-12z"/>'
-    + '<path class="top" d="M0-12L24 0 0 12-24 0z"/>'
-    + '<g class="tag"><rect x="-27" y="-36" width="54" height="18"/><text y="-23"></text></g>';
+  // 與輸送帶同一個斜角（右上方向），方塊才不會看起來歪掉
+  g.innerHTML = '<path class="left" d="M-24 10H16V22H-24Z"/><path class="right" d="M16 10l12-9v12l-12 9z"/>'
+    + '<path class="top" d="M-24 10l12-9h40l-12 9z"/>'
+    + '<g class="tag"><rect x="-25" y="-21" width="54" height="18"/><text x="2" y="-8"></text></g>';
   $('blocks').append(g);
   blocks.set(id, g);
   return g;
@@ -45,11 +46,11 @@ function drawBelt(v) {
       x = 270 + v.frac * 200;
     } else if (slot >= 0) {
       state = 'wait';
-      x = 200 - slot * 56;
+      x = 200 - slot * 60;
     } else if (done.includes(r.id)) {
       state = 'done';
       x = 600;
-      y = 92 - done.indexOf(r.id) * 11;
+      y = 92 - done.indexOf(r.id) * 12;
     }
     g.setAttribute('class', 'block ' + state);
     g.style.transform = `translate(${x}px, ${y}px)`;
