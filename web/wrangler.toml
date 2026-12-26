@@ -1,0 +1,12 @@
+name = "sp-gacha"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "dist"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sp-gacha"
+database_id = "00000000-0000-0000-0000-000000000000"  # 換成 `wrangler d1 create` 給的 ID
