@@ -43,3 +43,18 @@ footer { margin-top:auto; margin-bottom:34px; display:flex; justify-content:spac
 .btn.primary { min-width:194px; background:var(--ink); color:var(--light); font-weight:700; }
 .btn.primary:hover { background:#35353B; }
 .btn:disabled { background:var(--paper); border-color:#A8A398; color:#8C877C; cursor:default; }
+#anim { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
+#anim[hidden] { display:none; }
+.plate { opacity:0; animation:drop 2.4s ease-in infinite; }
+.plate path { stroke:var(--ink); stroke-width:1.5; stroke-linejoin:round; }
+.plate .top { fill:var(--light); }
+.plate .side { fill:#A8A398; }
+.p3 .top { fill:var(--red); }
+.p1 { --y:16px; }
+.p2 { --y:4px; animation-delay:.35s; }
+.p3 { --y:-8px; animation-delay:.7s; }
+@keyframes drop {
+  0% { opacity:0; transform:translateY(calc(var(--y) - 40px)); }
+  20%, 80% { opacity:1; transform:translateY(var(--y)); }
+  100% { opacity:0; transform:translateY(var(--y)); }
+}

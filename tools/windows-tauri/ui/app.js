@@ -9,11 +9,26 @@ function el(tag, text, className) {
   return e;
 }
 
+// 按鈕完成後暫時顯示的文字
+const done = {};
+let last;
+
+async function flash(id, command, zh, en) {
+  if (!(await invoke(command))) return;
+  clearTimeout(done[id]?.timer);
+  done[id] = { zh, en, timer: setTimeout(() => { delete done[id]; render(last); }, 3000) };
+  render(last);
+}
+
 function render(v) {
+  last = v;
   const t = v.text;
   for (const id of ['status', 'action', 'note', 'sec', 'th_pool', 'th_id', 'th_count', 'th_status', 'folder', 'copy', 'save']) {
     $(id).textContent = t[id];
   }
+  for (const [id, d] of Object.entries(done)) $(id).textContent = v.zh ? d.zh : d.en;
+  // 動畫元素固定在頁面上，只切換顯示，更新頁數時才不會重頭播放
+  $('anim').hidden = !v.rows.some((r) => r.busy);
   $('no').textContent = v.no;
   $('progress').textContent = v.progress;
   $('uid').textContent = 'UID ' + v.uid;
@@ -39,8 +54,8 @@ function render(v) {
 $('zh').onclick = () => invoke('set_lang', { zh: true });
 $('en').onclick = () => invoke('set_lang', { zh: false });
 $('action').onclick = () => invoke('toggle');
-$('copy').onclick = () => invoke('copy_json');
-$('save').onclick = () => invoke('save_json');
+$('copy').onclick = () => flash('copy', 'copy_json', '已複製', 'Copied');
+$('save').onclick = () => flash('save', 'save_json', '已儲存', 'Saved');
 $('folder').onclick = () => invoke('open_folder');
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 

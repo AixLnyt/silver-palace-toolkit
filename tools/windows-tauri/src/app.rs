@@ -303,13 +303,15 @@ fn toggle(handle: AppHandle, app: tauri::State<'_, Shared>) {
 }
 
 #[tauri::command]
-fn copy_json(handle: AppHandle, app: tauri::State<'_, Shared>) {
+fn copy_json(handle: AppHandle, app: tauri::State<'_, Shared>) -> bool {
+    let mut ok = false;
     update(&handle, app.inner(), |d| {
         let Some(json) = d.session.build_json() else {
             return message(d, i18n::t(d.zh, "empty"), true);
         };
         match arboard::Clipboard::new().and_then(|mut c| c.set_text(json)) {
             Ok(()) => {
+                ok = true;
                 d.exports += 1;
                 save_settings(d);
                 message(d, i18n::t(d.zh, "copied"), false);
@@ -317,10 +319,11 @@ fn copy_json(handle: AppHandle, app: tauri::State<'_, Shared>) {
             Err(e) => message(d, i18n::tf(d.zh, "msg_fail", &[&e.to_string()]), true),
         }
     });
+    ok
 }
 
 #[tauri::command]
-async fn save_json(handle: AppHandle, app: tauri::State<'_, Shared>) -> Result<(), ()> {
+async fn save_json(handle: AppHandle, app: tauri::State<'_, Shared>) -> Result<bool, ()> {
     // 先取出資料再開對話框，避免對話框開著時卡住背景抓取
     let (json, name, dir, zh) = {
         let d = app.data.lock().unwrap();
@@ -337,7 +340,7 @@ async fn save_json(handle: AppHandle, app: tauri::State<'_, Shared>) -> Result<(
     };
     let Some(json) = json else {
         update(&handle, app.inner(), |d| message(d, i18n::t(zh, "empty"), true));
-        return Ok(());
+        return Ok(false);
     };
     let mut dialog = rfd::AsyncFileDialog::new().add_filter("JSON", &["json"]).set_file_name(&name);
     if let Some(dir) = dir.or_else(desktop) {
@@ -346,10 +349,12 @@ async fn save_json(handle: AppHandle, app: tauri::State<'_, Shared>) -> Result<(
     if let Some(window) = handle.get_webview_window("main") {
         dialog = dialog.set_parent(&window);
     }
-    let Some(file) = dialog.save_file().await else { return Ok(()) };
+    let Some(file) = dialog.save_file().await else { return Ok(false) };
+    let mut ok = false;
     let path = file.path().to_path_buf();
     update(&handle, app.inner(), |d| match std::fs::write(&path, json) {
         Ok(()) => {
+            ok = true;
             d.saved = true;
             d.exports += 1;
             save_settings(d);
@@ -358,7 +363,7 @@ async fn save_json(handle: AppHandle, app: tauri::State<'_, Shared>) -> Result<(
         }
         Err(e) => message(d, i18n::tf(zh, "msg_fail", &[&e.to_string()]), true),
     });
-    Ok(())
+    Ok(ok)
 }
 
 fn desktop() -> Option<PathBuf> {
